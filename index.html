@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chicken Mafia Bokaro</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Website for Chicken Mafia, a chicken restaurant in City Centre, Sector 4, Bokaro. It has the menu with search and filters, opening hours, phone ordering, a Zomato link and directions. Dark pinstripe suit styling with tandoor orange.">
+<meta name="claude:search" content="Website for Chicken Mafia, a chicken restaurant in City Centre, Sector 4, Bokaro. It has a full menu with prices, search, a cart and trial checkout, opening hours and directions. Dark pinstripe suit styling with tandoor orange.">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;900&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* 1930s Chicago: pinstripe suit, paper menu card, tandoor heat */
 :root{color-scheme:light;--suit:#1b2231;--stripe:rgba(243,239,228,.09);--paper:#f3efe4;--ink:#171b25;--tandoor:#c43d17;--saffron:#f2b134;--display:'Big Shoulders Display',Impact,sans-serif;--body:'Libre Franklin',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body)}
 h1,h2,h3{font-family:var(--display);font-weight:900;line-height:.95;text-wrap:balance}
@@ -69,8 +70,8 @@ h1 span{width:max-content;animation:stamp .55s cubic-bezier(.2,1.5,.4,1) both}
 <canvas id="embers" aria-hidden="true"></canvas>
 <div class="wrap hero"><div>
 <h1><span class="s1">Chicken</span><span class="s2">Mafia</span></h1>
-<p>Tandoor, curries, biryani, rolls and Indo-Chinese in City Centre, Sector 4, Bokaro. Eat in, or call and order.</p>
-<div class="acts"><a class="btn" href="tel:+918092337337">Call +91 80923 37337</a><a class="btn line" href="https://www.zomato.com/bokaro/chicken-mafia-bokaro-locality/order" target="_blank" rel="noopener">Order on Zomato</a></div>
+<p>Tandoor, curries, biryani, rolls and Indo-Chinese in City Centre, Sector 4, Bokaro. Eat in, or order right here.</p>
+<div class="acts"><a class="btn" href="tel:+918092337337">Call +91 80923 37337</a><a class="btn line" href="#menu">Order online</a></div>
 <p id="status">Open every day, 12 noon to 11 pm</p>
 </div><svg class="boss" viewBox="0 0 400 440" role="img" aria-label="Cartoon rooster in a fedora, sunglasses and pinstripe suit">
 <circle cx="200" cy="215" r="180" fill="#c43d17"/>
@@ -99,53 +100,42 @@ h1 span{width:max-content;animation:stamp .55s cubic-bezier(.2,1.5,.4,1) both}
 <main>
 <section id="menu" class="wrap">
 <style>
-#menu{padding-top:64px;padding-bottom:72px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
-.tools button,.tools input{font:600 .95rem var(--body);padding:10px 16px;border:2px solid var(--ink);border-radius:3px;background:transparent;color:var(--ink)}
-.tools button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.tools input{flex:1 1 200px;font-weight:400}
-.cols{columns:2 300px;column-gap:48px}
-.group{break-inside:avoid;padding-bottom:30px}
-.group h3{font-size:2rem;color:var(--tandoor);border-bottom:3px double var(--ink);padding-bottom:8px}
-.group ul{list-style:none}
-.group li{padding:9px 0;border-bottom:1px solid rgba(23,27,37,.18)}
-.note{font-size:.95rem;max-width:36em}
+#menu{padding-top:56px;padding-bottom:72px}
+.note{font-size:.95rem;max-width:40em}
 .pick{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;border:3px double var(--ink);padding:18px 22px;margin-top:24px}
 .pick h3{font-size:1.5rem}
-#dish{font:900 2.2rem/1.2 var(--display);color:var(--tandoor)}
+#dish{font:900 2rem/1.2 var(--display);color:var(--tandoor)}
 #dish.land{animation:land .5s cubic-bezier(.2,1.8,.4,1)}
-@keyframes land{from{transform:scale(1.35)}}
-.pick button{font:600 1rem var(--body);cursor:pointer}
-.group li{transition:padding .2s,color .2s}
-.group li:hover{padding-left:12px;color:var(--tandoor)}
+@keyframes land{from{transform:scale(1.3)}}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.tools{display:flex;gap:10px;align-items:center;margin-top:22px}
+#q{flex:1;min-width:0;padding:11px 14px;border:2px solid var(--ink);border-radius:3px;background:#fff}
+.tools label{white-space:nowrap;font-weight:600}
+#cats{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--paper);z-index:2}
+#cats button{white-space:nowrap;border:2px solid var(--ink);background:transparent;border-radius:30px;padding:7px 16px;font-weight:600;color:var(--ink)}
+#cats button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;background:#fff;border:1px solid #ddd5c2;border-radius:8px;padding:12px;animation:rise .4s both;transition:transform .2s,box-shadow .2s}
+.item:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(27,34,49,.14)}
+.item img,.item svg{width:76px;height:76px;border-radius:6px;object-fit:cover}
+.item h4{font-size:1rem;line-height:1.3}
+.veg{display:inline-block;width:11px;height:11px;border-radius:50%;background:#1e7d32;margin-right:6px}
+.veg.non{background:#a8260f}
+.buy{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-weight:600}
+.add,.qty button{border:2px solid var(--tandoor);background:#fff;color:var(--tandoor);border-radius:4px;font-weight:600;padding:3px 14px}
+.qty{display:flex;align-items:center;gap:10px}.qty button{padding:2px 11px}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
 .in{animation:rise .6s both}
-@keyframes rise{from{opacity:0;transform:translateY(34px)}}
-.cats li{transition:transform .2s}.cats li:hover{transform:rotate(-4deg) scale(1.1)}
 </style>
-<h2>The menu</h2>
-<p class="note">A selection from our kitchen. For the full menu and today's prices, call us or check Zomato. A meal for two is about ₹350 to ₹400.</p>
-<div class="pick"><div><h3>Can't decide?</h3><p id="dish" aria-live="polite">The boss has a suggestion.</p></div><button type="button" class="btn" id="spin">Let the boss choose</button></div>
-<div class="tools">
-<button type="button" data-f="all" aria-pressed="true">Everything</button>
-<button type="button" data-f="chicken" aria-pressed="false">Chicken</button>
-<button type="button" data-f="quick" aria-pressed="false">Quick bites</button>
-<input id="q" type="search" placeholder="Search a dish" aria-label="Search a dish">
-</div>
-<div class="cols" id="list"></div>
-<p id="none" hidden>No dish by that name here. Call us and ask.</p>
-</section>
-
-<section class="suit">
-<style>
-.more{padding:56px 20px}
-.more p{max-width:38em}
-.cats{display:flex;flex-wrap:wrap;gap:6px 26px;list-style:none;margin-top:24px;font:600 1.6rem var(--display);color:var(--saffron)}
-</style>
-<div class="wrap more">
-<h2>There is plenty more</h2>
-<p>Vegetarians are looked after too.</p>
-<ul class="cats"><li>Soups</li><li>Starters</li><li>Tikka and kebabs</li><li>Veg main course</li><li>Non-veg main course</li><li>Dal</li><li>Rice and noodles</li><li>Biryani</li><li>Breads</li><li>Pasta</li><li>Rolls</li><li>Mocktails and shakes</li></ul>
-</div>
+<h2>Order online</h2>
+<p class="note">Add dishes to your cart and check out here. This is a trial, so no money is taken. Taxes and delivery charges are extra, and prices may change.</p>
+<div class="pick"><div><h3>Can't decide?</h3><p id="dish" aria-live="polite">The boss has a suggestion.</p></div><div><button type="button" class="btn" id="spin">Let the boss choose</button> <button type="button" class="add" id="addPick" hidden>Add to cart</button></div></div>
+<div class="tools"><input id="q" type="search" placeholder="Search all dishes" aria-label="Search all dishes"><label><input type="checkbox" id="vegOnly"> Veg only</label></div>
+<div id="cats"></div>
+<div id="list"></div>
+<p id="none" hidden>No dish matches. Try another word or turn off Veg only.</p>
 </section>
 
 <section id="visit" class="wrap">
@@ -169,41 +159,93 @@ h1 span{width:max-content;animation:stamp .55s cubic-bezier(.2,1.5,.4,1) both}
 <style>footer .wrap{padding:28px 20px 90px}</style>
 <div class="wrap">Chicken Mafia, City Centre, Sector 4, Bokaro</div>
 </footer>
-<a class="btn callbar" href="tel:+918092337337">Call to order</a>
-<style>.callbar{display:none}@media (max-width:640px){.callbar{display:block;position:fixed;left:12px;right:12px;bottom:12px;text-align:center}}</style>
-
+<button type="button" id="bar" class="btn" hidden></button>
+<dialog id="cart" aria-labelledby="ct">
+<style>
+#bar{position:fixed;left:50%;translate:-50% 0;bottom:14px;width:min(520px,calc(100% - 24px));z-index:5;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#bar.bump{animation:land .35s}
+dialog{margin:auto;width:min(520px,calc(100% - 20px));max-height:90vh;border:0;border-radius:10px;background:var(--paper);color:var(--ink);padding:22px}
+dialog::backdrop{background:rgba(15,20,30,.7)}
+dialog[open]{animation:rise .3s both}
+dialog h3{font-size:2rem;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #d8d0bc}
+dialog .field{display:block;margin-top:12px;font-weight:600}
+dialog .field input,dialog .field textarea,dialog .field select{display:block;width:100%;padding:10px;border:2px solid var(--ink);border-radius:4px;font-weight:400;background:#fff}
+.trial{background:var(--saffron);padding:14px;border-radius:6px;font-weight:600;margin:14px 0}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.go .plain{background:transparent;border:2px solid var(--ink);color:var(--ink);border-radius:3px;padding:11px 18px;font-weight:600;text-decoration:none}
+#err{color:#a8260f;font-weight:600;margin-top:10px}
+</style>
+<div id="view"></div>
+</dialog>
 <script>
-const menu=[
-["Chicken curries",["chicken"],["Chicken Afghani Masala","Chicken Rara","Chicken Keema Masala","Chicken Kolhapuri","Chicken Laziz","Chicken Mughlai","Chicken Tikka Masala"]],
-["Starters and tandoor",["chicken"],["Chicken Lollipop","Chicken Drumsticks","Chicken Leg Kebab","Chilli Chicken","Chicken Sizzler"]],
-["Rolls",["quick"],["Chicken Tikka Roll","Egg Chicken Roll"]],
-["Noodles",["quick"],["Veg Noodles","Veg Chilli Garlic Noodles","Chicken Maggie"]],
-["Biryani and breads",[],["Biryani","Butter Naan"]]
-];
-let f="all";
-const list=document.getElementById("list"),q=document.getElementById("q");
+const menu=[["Chicken","curry",[["Chicken Afghani Masala (8 pcs)",600],["Chicken Kadhai (4 pcs)",545],["Chicken Curry (4 pcs)",545],["Chicken Masala (4 pcs)",545],["Chicken Rara (4 pcs)",545],["Chicken Mughlai (8 pcs)",600],["Chicken Laziz (4 pcs)",600],["Smoky Chicken Bharta",600],["Chicken Bhuna (4 pcs)",545],["Chicken Do Pyaja (4 pcs)",545],["Chicken Kali Mirch Masala (8 pcs)",600],["Chicken Keema Masala",550],["Chicken Kolhapuri (4 pcs)",545],["Chicken Punjabi (4 pcs)",545],["Chicken Reshami Butter Masala",600],["Chicken Tikka Lababdar",600],["Chicken Liver Masala",485]]],["Mutton, fish, egg","curry",[["Laal Maans",850],["Mutton Angara Masala",850],["Mutton Bhuna",850],["Mutton Curry (4 pcs)",850],["Mutton Keema Masala",820],["Mutton Rogan Josh (4 pcs)",850],["Bengali Fish Curry (4 pcs)",485],["Fish Curry (4 pcs)",485],["Egg Curry (2 pcs)",310],["Egg Do Pyaja",310],["Egg Masala (2 pcs)",310],["Prawns Bhuna (8 pcs)",640],["Prawns Curry (8 pcs)",640],["Prawns Kerala Curry (8 pcs)",640],["Prawns Masala (8 pcs)",640]]],["Biryani","rice",[["Chicken Dum Biryani (500 g, 2 pc chicken)",370,1],["Chicken Tikka Biryani (4 pcs)",440],["Chicken Leg Kebab Biryani",450],["Egg Dum Biryani (500 g, 2 pc egg)",290,1],["Veg Biryani",310],["Paneer Tikka Biryani (4 pcs)",440],["Mushroom Tikka Biryani",440]]],["Tikka and kebabs","kebab",[["Chicken Afghani Tikka (8 pcs)",475],["Chicken Malai Tikka (8 pcs)",475],["Chicken Tikka (8 pcs)",475],["Chicken Achari Tikka (8 pcs)",475],["Chicken Angara Tikka (8 pcs)",475],["Chicken Banjara (8 pcs)",475],["Chicken Hariyali Tikka (8 pcs)",475],["Chicken Kali Mirch Tikka",475],["Chicken Leg Kebab",425],["Chicken Reshami Kebab (8 pcs)",475],["Chicken Seekh Kebab (8 pcs)",475],["Fish Achari Tikka (8 pcs)",580],["Fish Banjara Tikka (8 pcs)",580],["Fish Hariyali Tikka (8 pcs)",580],["Fish Kali Mirch Tikka (8 pcs)",580],["Fish Malai Tikka (8 pcs)",580],["Fish Tikka (8 pcs)",580],["Prawns Achari Tikka (8 pcs)",685],["Prawns Afghani Tikka",685],["Babycorn Kebab",440],["Broccoli Kebab",390],["Mushroom Hariyali Tikka",485],["Mushroom Achari Tikka",485],["Mushroom Afghani Tikka",485],["Mushroom Malai Tikka",485],["Mushroom Tikka",485],["Paneer Achari Tikka (8 pcs)",465],["Paneer Afghani Tikka (8 pcs)",465],["Paneer Banjara",465],["Paneer Hariyali Tikka (8 pcs)",465],["Paneer Lehsuni Tikka",465],["Paneer Makhmali Tikka",465],["Paneer Malai Tikka (8 pcs)",465],["Paneer Pahadi Tikka (8 pcs)",465],["Paneer Reshami Kebab (8 pcs)",465],["Paneer Tikka (8 pcs)",465],["Veg Bharwan Aalu",390],["Veg Hara Bhara Kebab",390],["Veg Seekh Kebab",390]]],["Rolls","roll",[["Double Egg Chicken Roll",199],["Chicken Tikka Roll",219],["Chicken Roll",159],["Egg Chicken Roll",179],["Chicken Garlic Roll",219],["Chicken Chilli Roll",209],["Chicken Szechwan Roll",219],["Egg Roll",109],["Double Egg Roll",129],["Veg Roll",109],["Paneer Roll",149],["Paneer Tikka Roll",209],["Paneer Chilli Roll",199],["Paneer Garlic Roll",199],["Paneer Szechwan Roll",199],["Mushroom Chilli Roll",179],["Mushroom Garlic Roll",199],["Mushroom Szechwan Roll",199],["Mushroom Tikka Roll",209]]],["Non-veg starters","kebab",[["Drums of Heaven (6 pcs)",450],["Chicken Chilli Boneless (8 pcs)",435],["Chicken Chilli Bone (8 pcs)",395],["Chicken Lollipop (6 pcs)",450],["Chicken Crispy (8 pcs)",430],["Chicken Manchurian (8 pcs)",430],["Chicken Saute (6 pcs)",430],["Chicken Hot & Garlic",395,1],["Chicken 65",430],["Chicken BBQ Sauce",395,1],["Chicken Cumpao (8 pcs)",430],["Chicken Finger (8 pcs)",430],["Chicken Hong Kong",395,1],["Chicken Lemon",430],["Chicken Pakoda Boneless (8 pcs)",435],["Chicken Pakoda Bone (8 pcs)",395],["Chicken Salt N Pepper",430],["Chicken Szechwan Bone (8 pcs)",395],["Chicken Szechwan Boneless (8 pcs)",435],["Fish Finger (8 pcs)",465],["Fish Crispy (8 pcs)",465],["Fish 65 (8 pcs)",465],["Fish Afghani Tikka",580],["Fish BBQ Sauce",465],["Fish Chilli (8 pcs)",465],["Fish Cumpao (8 pcs)",465],["Fish Hong Kong",465],["Fish Hot & Garlic",465],["Fish Lemon (8 pcs)",465],["Fish Manchurian",465],["Fish Pakoda",465],["Fish Salt N Pepper (8 pcs)",465],["Fish Szechwan (8 pcs)",465],["Prawns Chilli (8 pcs)",570],["Prawns BBQ Sauce",570],["Prawns Cumpao (8 pcs)",570],["Prawns Golden Fry",570],["Prawns Hong Kong",570],["Prawns Hot & Garlic",570],["Prawns Lemon (8 pcs)",570],["Prawns Malai Tikka",685],["Prawns Manchurian",570],["Prawns Salt N Pepper",570],["Prawns Szechwan",570],["Prawns Tikka",685]]],["Veg starters","kebab",[["Babycorn Crispy",395],["American Corn Salt N Pepper",395],["Honey Chilli Potato",325],["Paneer Manchurian (8 pcs)",430],["American Corn Chilli",395],["American Corn Fry",395],["Chinese Bhel",220],["American Corn Pakoda",395],["Cheese Balls",415],["Classic French Fries",265],["Mushroom 65",465],["Mushroom BBQ Sauce",465],["Mushroom Chilli",465],["Mushroom Garlic",465],["Mushroom Hong Kong",465],["Mushroom Hot & Garlic",465],["Mushroom Manchurian",465],["Mushroom Pakoda",465],["Mushroom Salt N Pepper",465],["Mushroom Szechwan",465],["Paneer 65",430],["Paneer BBQ Sauce",430],["Paneer Chilli (8 pcs)",430],["Paneer Crispy",430],["Paneer Cumpao",430],["Paneer Garlic (8 pcs)",430],["Paneer Hong Kong",430],["Paneer Hot & Garlic",430],["Paneer Salt N Pepper",415],["Paneer Saute (6 pcs)",430],["Paneer Schezwan",430],["Soya Chilli",310],["Veg Crispy",345],["Veg Manchurian (8 pcs)",345],["Paneer Pakoda (8 pcs)",395],["Veg Pakoda (8 pcs)",345],["Veg Spring Roll",345],["Chicken Spring Roll",450],["Paneer Spring Roll",395]]],["Noodles and pasta","noodle",[["Veg Noodles",290],["Veg Szechwan Noodles",345],["Mafia Special Triple Noodles (veg, with 4 pc Manchurian)",450],["Thela Style Chowmein (veg)",345],["Veg American Chopsy",395],["Veg Chilli Garlic Noodles",345],["Veg Chinese Chopsy",395],["Veg Chopsy",395],["Veg Mix Noodles",345,1],["Veg Singapuri Noodles",345],["Chicken Noodles",380],["Egg Noodles",345],["Chicken Szechwan Noodles",430],["Chicken American Chopsy",480],["Chicken Chinese Chopsy",480],["Chicken Chopsy",480],["Chicken Chilli Garlic Noodles",430],["Chicken Mixed Noodles",430],["Chicken Singapuri Noodles",430],["Mafia Special Triple Noodles (non-veg, with 4 pc Manchurian)",500],["Thela Style Chowmein (non-veg)",430],["Veg Pasta (red sauce)",440],["Veg Pasta (white sauce)",440],["Non Veg Pasta (red sauce)",510],["Non Veg Pasta (white sauce)",510]]],["Rice","rice",[["Mafia Special Triple Rice (veg, with 4 pc Manchurian)",475],["Veg Mixed Fried Rice",370],["Veg Chilli Garlic Fried Rice",370],["Veg Fried Rice",310],["Veg Lemon Fried Rice",370],["Veg Singapuri Fried Rice",370],["Veg Szechwan Fried Rice",370],["Chicken Fried Rice",390],["Mafia Special Triple Chicken Fried Rice",520],["Chicken Chilli Garlic Fried Rice",450],["Chicken Szechwan Fried Rice",450],["Chicken Lemon Fried Rice",450],["Chicken Singapuri Fried Rice",450],["Egg Fried Rice",345],["Ghee Rice",290],["Peas Pulao",370],["Jeera Rice",290],["Kashmiri Pulao",370],["Mushroom Pulao",370],["Paneer Pulao",370],["Steamed Rice",250],["Veg Pulao",370]]],["Veg main course","curry",[["Paneer Butter Masala",450],["Paneer Tikka Butter Masala (8 pcs)",450],["Paneer Do Pyaja (8 pcs)",450],["Paneer Punjabi (8 pcs)",450],["Matar Paneer",450],["Aalu Do Pyaja",370],["Aalu Matar",370],["Adrakh Ki Dhaniya Paneer",450],["Corn Capsicum Masala",395],["Corn Masala",395],["Corn Methi Masala",395],["English Veg",370],["Tava Jeera Aalu",370],["Kaju Curry",685],["Kashmiri Aalu",370],["Mafia Special Veg",370],["Malai Kofta",510],["Matar Mushroom",485],["Mushroom Do Pyaja",485],["Mushroom Kadhai",485],["Mushroom Lababdar",485],["Mushroom Masala",485],["Mushroom Paneer Masala",485],["Mushroom Punjabi",485],["Mushroom Tikka Butter Masala",485],["Palak Methi Paneer",415],["Paneer Chatpata Masala",450],["Paneer Kadhai (8 pcs)",450],["Paneer Kolhapuri (8 pcs)",450],["Paneer Lababdar (8 pcs)",450],["Paneer Makhani",450],["Paneer Pasanda",450],["Paneer Tikka Lababdar",450],["Paneer Tikka Masala (8 pcs)",450],["Saam Savera",510],["Shahi Paneer",450],["Veg Jhalfrezi",370],["Veg Kadhai Ke Karishme",370],["Veg Kadhai",370],["Veg Kofta",510],["Veg Kolhapuri",370],["Mix Veg",370],["Veg Nizami",370]]],["Dal","curry",[["Daal Tadka",260],["Yellow Daal Fry",260],["Yellow Dal Mizaz",260],["Daal Makhani",390],["Dal Bukhara",390],["Panchmisali Dal",390]]],["Breads","bread",[["Butter Naan",110],["Plain Naan",90],["Garlic Naan",125],["Cheese Garlic Naan",125],["Kashmiri Naan",195],["Thecha Naan",125],["Tandoori Roti",55],["Butter Tandoori Roti",65],["Missi Roti",80],["Onion Mirch Roti",80],["Lachha Parantha",100],["Chur Chur Lachha Paratha",115],["Methi Lachha Paratha",115],["Pudina Lachha Paratha",115],["Stuffed Kulcha",125],["Onion Cheese Kulcha",125],["Chilli Cheese Kulcha",125],["Masala Kulcha",100],["Paneer Kulcha",125]]],["Soups","soup",[["Chicken Soup",275],["Non-veg Manchow Soup",290],["Non-veg Hot N Sour Soup",290],["Non-veg Sweetcorn Soup",290],["Veg Manchow Soup",240],["Hot N Sour Soup (veg)",240],["Lemon Coriander Soup",240],["Tomato Soup",240],["Veg Soup",220],["Veg Sweetcorn Soup",240]]],["Sides and salads","soup",[["Veg Raita",110],["Veg Mixed Raita",135],["Cucumber Raita",135],["Onion Raita",135],["Fruit Raita",135],["Pineapple Raita",135],["Green Salad",160],["Onion Salad",135],["Cucumber Salad",135],["Roasted Papad",45],["Fry Papad",65]]],["Drinks and dessert","drink",[["Oreo Shake",290],["Butterscotch Shake",290],["Chocolate Shake",290],["Kitkat Shake",290],["Strawberry Shake",290],["Vanilla Shake",290],["Cold Coffee",255],["Blue Lagoon",300],["Green Apple Lemonade",300],["Green Mint Lemonade",300],["Virgin Mary",300],["Virgin Mojito",300],["Hot Gulab Jamun",100]]]];
+const PHOTOS={}; // "Dish name":"images/file.jpg" (the restaurant's own photos)
+const $=i=>document.getElementById(i),all=menu.flatMap(([c,k,v])=>v.map(([n,p,o])=>({n,p,o,k,c,veg:!/chicken|egg|fish|prawn|mutton|maans|non.veg/i.test(n.replace(/\(.*?\)/g,m=>/non.veg/i.test(m)?m:""))})));
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let cat=menu[0][0],cart={},last=null;
+try{const s=JSON.parse(localStorage.getItem("cm-cart")||"{}");all.forEach(d=>{if(s[d.n]>0)cart[d.n]=s[d.n]})}catch(e){}
+const art={
+curry:'<path d="M14 40h52c-2 18-12 26-26 26S16 58 14 40Z" fill="#1b2231"/><ellipse cx="40" cy="40" rx="26" ry="8" fill="#d9641f"/><path d="M28 40q12-6 24 0" stroke="#fff4dd" stroke-width="3" fill="none"/><path d="M32 28q-5-6 0-12M46 28q-5-6 0-12" stroke="#c43d17" stroke-width="3" fill="none"/>',
+rice:'<path d="M14 44h52c-3 14-13 22-26 22S17 58 14 44Z" fill="#c43d17"/><path d="M14 44c4-30 48-30 52 0Z" fill="#f6d674"/><path d="M28 34l6 2M42 26l5 4M50 38l6-1M34 40l4-5" stroke="#a86b0c" stroke-width="3"/>',
+kebab:'<path d="M12 68L68 12" stroke="#8b6a45" stroke-width="4"/><g fill="#c43d17"><rect x="19" y="43" width="18" height="18" rx="5" transform="rotate(-45 28 52)"/><rect x="33" y="29" width="18" height="18" rx="5" transform="rotate(-45 42 38)"/><rect x="47" y="15" width="18" height="18" rx="5" transform="rotate(-45 56 24)"/></g>',
+roll:'<g transform="rotate(40 40 40)"><rect x="29" y="14" width="22" height="54" rx="11" fill="#e8b869"/><path d="M29 44h22v13a11 11 0 01-22 0Z" fill="#c43d17"/><circle cx="35" cy="17" r="6" fill="#3f8f3a"/><circle cx="45" cy="16" r="6" fill="#d62b1f"/></g>',
+noodle:'<path d="M12 40h56c-3 16-14 24-28 24S15 56 12 40Z" fill="#c43d17"/><path d="M16 40q6-14 12 0t12 0 12 0 12 0M20 34q8-12 16 0t20-2" stroke="#e8a92c" stroke-width="3" fill="none"/><path d="M50 30L68 8M57 32L72 14" stroke="#1b2231" stroke-width="3"/>',
+bread:'<path d="M14 48C8 24 38 10 58 20s14 38-6 44-34 0-38-16Z" fill="#e8b869"/><g fill="#a86b0c"><circle cx="32" cy="34" r="5"/><circle cx="50" cy="44" r="6"/><circle cx="36" cy="54" r="3"/></g>',
+soup:'<path d="M14 38h52c-2 18-12 26-26 26S16 56 14 38Z" fill="#2c3752"/><ellipse cx="40" cy="38" rx="26" ry="7" fill="#e8a92c"/><path d="M50 36L68 14" stroke="#8b6a45" stroke-width="5"/>',
+drink:'<path d="M24 24h32l-5 44H29Z" fill="#f2b134"/><path d="M26 38h28l-3 30H29Z" fill="#c43d17"/><path d="M42 40L52 8" stroke="#1b2231" stroke-width="4"/>'};
+const pic=d=>PHOTOS[d.n]?`<img src="${PHOTOS[d.n]}" alt="${d.n}" loading="lazy">`:`<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="#f1e7cf"/>${art[d.k]}</svg>`;
+const rs=n=>"₹"+n.toLocaleString("en-IN");
+const ctl=d=>{const i=all.indexOf(d),q=cart[d.n];return q?`<span class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Remove one ${d.n}">−</button>${q}<button type="button" data-i="${i}" data-d="1" aria-label="Add one ${d.n}">+</button></span>`:`<button type="button" class="add" data-i="${i}" data-d="1" aria-label="Add ${d.n}">Add</button>`};
 function draw(){
-  const s=q.value.trim().toLowerCase();
-  const html=menu.map(([name,tags,items])=>{
-    const rows=items.filter(i=>(f==="all"||tags.includes(f))&&i.toLowerCase().includes(s));
-    return rows.length?`<div class="group"><h3>${name}</h3><ul>${rows.map(r=>`<li>${r}</li>`).join("")}</ul></div>`:"";
-  }).join("");
-  list.innerHTML=html;document.getElementById("none").hidden=!!html;
+  const s=$("q").value.trim().toLowerCase(),v=$("vegOnly").checked;
+  const rows=all.filter(d=>(s?d.n.toLowerCase().includes(s):d.c===cat)&&(!v||d.veg));
+  $("list").innerHTML=rows.map(d=>`<article class="item">${pic(d)}<div><h4><span class="veg${d.veg?"":" non"}" title="${d.veg?"Veg":"Non-veg"}"></span>${d.n}</h4><div class="buy"><span>${d.o?"from ":""}${rs(d.p)}</span><span data-c="${all.indexOf(d)}">${ctl(d)}</span></div></div></article>`).join("");
+  $("none").hidden=!!rows.length;
 }
-document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
-q.oninput=draw;draw();
+const total=()=>all.reduce((t,d)=>t+d.p*(cart[d.n]||0),0),count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+function bar(){const n=count();$("bar").hidden=!n;$("bar").textContent=`View cart: ${n} item${n>1?"s":""}, ${rs(total())}`}
+function change(i,by){
+  const d=all[i];cart[d.n]=(cart[d.n]||0)+by;if(cart[d.n]<1)delete cart[d.n];
+  try{localStorage.setItem("cm-cart",JSON.stringify(cart))}catch(e){}
+  document.querySelectorAll(`[data-c="${i}"]`).forEach(e=>e.innerHTML=ctl(d));bar();
+  if(by>0){$("bar").classList.remove("bump");void $("bar").offsetWidth;$("bar").classList.add("bump")}
+}
+const form={name:"",phone:"",type:"Delivery",addr:"",note:""};
+const lines=()=>all.filter(d=>cart[d.n]);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function show(step){
+  const v=$("view");
+  if(step==="cart")v.innerHTML=`<h3 id="ct">Your cart</h3>${lines().map(d=>`<div class="row"><span>${d.n}<br><b>${rs(d.p*cart[d.n])}</b></span><span data-c="${all.indexOf(d)}">${ctl(d)}</span></div>`).join("")||"<p>Your cart is empty.</p>"}<div class="row"><b>Items total</b><b>${rs(total())}</b></div><div class="go">${count()?'<button type="button" class="btn" data-go="details">Continue</button>':""}<button type="button" class="plain" data-go="close">Add more dishes</button></div>`;
+  if(step==="details"){v.innerHTML=`<h3 id="ct">Your details</h3><form id="f" novalidate><label class="field">Name<input id="name" autocomplete="name"></label><label class="field">Mobile number<input id="phone" type="tel" inputmode="numeric" autocomplete="tel"></label><label class="field">Order type<select id="type"><option>Delivery</option><option>Pick up</option></select></label><label class="field">Delivery address<textarea id="addr" rows="2"></textarea></label><label class="field">Cooking instructions (optional)<input id="note"></label><p id="err" role="alert"></p><div class="go"><button class="btn">Go to payment</button><button type="button" class="plain" data-go="cart">Back to cart</button></div></form>`;
+    for(const k in form){$(k).value=form[k];$(k).oninput=e=>{form[k]=e.target.value;$("addr").parentNode.hidden=form.type==="Pick up"}}
+    $("addr").parentNode.hidden=form.type==="Pick up";
+    $("f").onsubmit=e=>{e.preventDefault();const bad=!form.name.trim()?"Enter your name.":form.phone.replace(/\D/g,"").length<10?"Enter a 10 digit mobile number.":form.type==="Delivery"&&!form.addr.trim()?"Enter your delivery address.":"";if(bad)$("err").textContent=bad;else show("pay")}}
+  if(step==="pay")v.innerHTML=`<h3 id="ct">Payment</h3><div class="row"><b>Items total</b><b>${rs(total())}</b></div><p class="trial">This is a trial, so no money will be deducted. A payment gateway will be added later.</p><div class="go"><button type="button" class="btn" data-go="done">Place trial order</button><button type="button" class="plain" data-go="details">Back</button></div>`;
+  if(step==="done"){const id="CM-"+Date.now().toString().slice(-6),sum=total();
+    const msg=[`TRIAL order ${id} from the website`,...lines().map(d=>`${cart[d.n]} x ${d.n}`),`Total ${rs(sum)}`,`${form.name}, ${form.phone}`,form.type==="Delivery"?`Deliver to: ${form.addr}`:"Pick up",form.note?`Note: ${form.note}`:""].filter(Boolean).join("\n");
+    v.innerHTML=`<h3 id="ct">Trial order placed</h3><p><b>Order ${id}</b> for ${esc(form.name)}, ${rs(sum)}. No money was deducted.</p><p class="trial">This trial order has not reached the kitchen. Send it on WhatsApp, or call +91 80923 37337 to order.</p><div class="go"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/918092337337?text=${encodeURIComponent(msg)}">Send on WhatsApp</a><button type="button" class="plain" data-go="close">Done</button></div>`;
+    cart={};try{localStorage.removeItem("cm-cart")}catch(e){}bar();draw()}
+  if(!$("cart").open)$("cart").showModal();
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-d],[data-go],[data-cat]");if(!b)return;
+  if(b.dataset.d){const inCart=$("cart").open&&b.closest("#view");change(+b.dataset.i,+b.dataset.d);if(inCart)show("cart")}
+  else if(b.dataset.cat){cat=b.dataset.cat;$("q").value="";$("cats").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}
+  else if(b.dataset.go==="close")$("cart").close();else show(b.dataset.go)});
+$("cats").innerHTML=menu.map(([c],i)=>`<button type="button" data-cat="${c}" aria-pressed="${!i}">${c}</button>`).join("");
+$("q").oninput=$("vegOnly").onchange=draw;$("bar").onclick=()=>show("cart");draw();bar();
+const stars=all.filter(d=>/Chicken/.test(d.n)).slice(0,14);
+$("tape").innerHTML=stars.concat(stars).map(d=>`<span>${d.n.replace(/ \(.*/,"")}</span><span>&#9733;</span>`).join("");
+$("spin").onclick=()=>{let n=calm?1:18;$("spin").disabled=true;$("addPick").hidden=true;$("dish").classList.remove("land");
+const pool=all.filter(d=>["Chicken","Biryani","Tikka and kebabs","Rolls"].includes(d.c)&&(!$("vegOnly").checked||d.veg));
+(function roll(){last=pool[Math.floor(Math.random()*pool.length)];$("dish").textContent=`${last.n}, ${rs(last.p)}`;
+if(--n>0)setTimeout(roll,50+(18-n)*9);else{$("dish").classList.add("land");$("spin").disabled=false;$("addPick").hidden=false}})()};
+$("addPick").onclick=()=>change(all.indexOf(last),1);
 const h=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
-document.getElementById("status").textContent=(h>=12&&h<23)?"Open now, until 11 pm":"Closed now. Open daily from 12 noon to 11 pm";
-
-const all=menu.slice(0,4).flatMap(g=>g[2]);
-document.getElementById("tape").innerHTML=all.concat(all).map(d=>`<span>${d}</span><span>&#9733;</span>`).join("");
-const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,dish=document.getElementById("dish"),btn=document.getElementById("spin");
-btn.onclick=()=>{let n=calm?1:18;btn.disabled=true;dish.classList.remove("land");
-(function roll(){dish.textContent=all[Math.floor(Math.random()*all.length)];
-if(--n>0)setTimeout(roll,50+(18-n)*9);else{dish.classList.add("land");btn.disabled=false}})()};
+$("status").textContent=(h>=12&&h<23)?"Open now, until 11 pm":"Closed now. Open daily from 12 noon to 11 pm";
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll("h2,.pick,.info>div,.cats").forEach(e=>io.observe(e));
-if(!calm){const c=document.getElementById("embers"),x=c.getContext("2d");let W,H;
+document.querySelectorAll("h2,.pick,.info>div").forEach(e=>io.observe(e));
+if(!calm){const c=$("embers"),x=c.getContext("2d");let W,H;
 const size=()=>{W=c.width=c.offsetWidth;H=c.height=c.offsetHeight};size();addEventListener("resize",size);
 const make=y=>({x:Math.random()*W,y,r:1+Math.random()*2.6,v:.4+Math.random()*1.1,p:Math.random()*6});
 const dots=Array.from({length:60},()=>make(Math.random()*H));
