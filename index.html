@@ -114,8 +114,15 @@ button:disabled{opacity:.5;cursor:default}
 #q{flex:1;min-width:0;padding:11px 14px;border:2px solid var(--ink);border-radius:3px;background:#fff}
 .tools label{white-space:nowrap;font-weight:600}
 #cats{display:flex;gap:8px;overflow-x:auto;padding:14px 0;position:sticky;top:0;background:var(--paper);z-index:2}
-#cats button{white-space:nowrap;border:2px solid var(--ink);background:transparent;border-radius:30px;padding:7px 16px;font-weight:600;color:var(--ink)}
-#cats button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#cats button{position:relative;z-index:1;flex:none;transition:color .22s;white-space:nowrap;border:2px solid var(--ink);background:transparent;border-radius:30px;padding:7px 16px;font-weight:600;color:var(--ink)}
+#cats button[aria-pressed=true]{color:var(--paper)}
+#pill{position:absolute;left:0;top:14px;width:0;border-radius:30px;background:var(--ink);transition:transform .26s cubic-bezier(.3,.8,.3,1),width .26s cubic-bezier(.3,.8,.3,1)}
+/* photo placeholder, then fade to the photo in the same box */
+.ph{display:block;width:96px;height:96px;border-radius:6px;overflow:hidden;background:#e3dccb}
+.ph:not(.ok){animation:pulse 1.1s ease-in-out infinite alternate}
+.ph img{opacity:0;transition:opacity .25s}
+.ph.ok img{opacity:1}
+@keyframes pulse{to{background:#f0eadb}}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .item{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;background:#fff;border:1px solid #ddd5c2;border-radius:8px;padding:12px;animation:rise .4s both;transition:transform .2s,box-shadow .2s}
 .item:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(27,34,49,.14)}
@@ -176,6 +183,18 @@ dialog .field input,dialog .field textarea,dialog .field select{display:block;wi
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .go .plain{background:transparent;border:2px solid var(--ink);color:var(--ink);border-radius:3px;padding:11px 18px;font-weight:600;text-decoration:none}
 #err{color:#a8260f;font-weight:600;margin-top:10px}
+#place,#hold{position:relative;overflow:hidden;isolation:isolate}
+#place{min-width:210px;text-align:center}
+#place:disabled{opacity:1}
+#place i,#hold i{position:absolute;inset:0;z-index:-1;transform:scaleX(0);transform-origin:left}
+#place i{background:#8f2a0d}
+#place.busy i{transform:scaleX(.9);transition:transform .9s ease-out}
+#place.ok{background:#1e7d32;border-color:#1e7d32}#place.ok i{display:none}
+#place svg{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+#hold{margin-top:18px;width:100%;padding:12px 18px;border:2px solid #a8260f;border-radius:3px;background:transparent;color:#a8260f;font-weight:600;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#hold i{background:#f0c3b6;transition:transform .2s}
+#hold.on i{transform:scaleX(1);transition:transform 1s linear}
+@media (prefers-reduced-motion:reduce){#pill,.ph img,#cats button,#place i,#hold i,#place.busy i,#hold.on i{transition:none}.ph:not(.ok){animation:none}#place.busy i,#hold.on i{transform:none}}
 </style>
 <div id="view"></div>
 </dialog>
@@ -218,8 +237,9 @@ bread:'<path d="M14 48C8 24 38 10 58 20s14 38-6 44-34 0-38-16Z" fill="#e8b869"/>
 soup:'<path d="M14 38h52c-2 18-12 26-26 26S16 56 14 38Z" fill="#2c3752"/><ellipse cx="40" cy="38" rx="26" ry="7" fill="#e8a92c"/><path d="M50 36L68 14" stroke="#8b6a45" stroke-width="5"/>',
 drink:'<path d="M24 24h32l-5 44H29Z" fill="#f2b134"/><path d="M26 38h28l-3 30H29Z" fill="#c43d17"/><path d="M42 40L52 8" stroke="#1b2231" stroke-width="4"/>'};
 const icon=d=>`<svg viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="#f1e7cf"/>${art[d.k]}</svg>`;
-const pic=d=>{const s=PHOTOS[d.n]||IMG[photo(d)];return s?`<img src="${s}" data-n="${all.indexOf(d)}" alt="" loading="lazy">`:icon(d)};
-document.addEventListener("error",e=>{if(e.target.dataset&&e.target.dataset.n)e.target.outerHTML=icon(all[+e.target.dataset.n])},true);
+const pic=d=>{const s=PHOTOS[d.n]||IMG[photo(d)];return s?`<span class="ph"><img src="${s}" data-n="${all.indexOf(d)}" alt="" loading="lazy" width="96" height="96"></span>`:icon(d)};
+document.addEventListener("error",e=>{if(e.target.dataset&&e.target.dataset.n){const h=e.target.parentNode;h.classList.add("ok");e.target.outerHTML=icon(all[+e.target.dataset.n])}},true);
+document.addEventListener("load",e=>{if(e.target.dataset&&e.target.dataset.n)e.target.parentNode.classList.add("ok")},true);
 const rs=n=>"₹"+n.toLocaleString("en-IN");
 const ctl=d=>{const i=all.indexOf(d),q=cart[d.n];return q?`<span class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Remove one ${d.n}">−</button>${q}<button type="button" data-i="${i}" data-d="1" aria-label="Add one ${d.n}">+</button></span>`:`<button type="button" class="add" data-i="${i}" data-d="1" aria-label="Add ${d.n}">Add</button>`};
 function draw(){
@@ -230,6 +250,13 @@ function draw(){
 }
 const total=()=>all.reduce((t,d)=>t+d.p*(cart[d.n]||0),0),count=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 function bar(){const n=count();$("bar").hidden=!n;$("bar").textContent=`View cart: ${n} item${n>1?"s":""}, ${rs(total())}`}
+function glide(jump){
+  const c=$("cats"),b=c.querySelector("[aria-pressed=true]"),l=$("pill");if(!b||!l)return;
+  if(jump)l.style.transition="none";
+  l.style.height=b.offsetHeight+"px";l.style.top=b.offsetTop+"px";l.style.width=b.offsetWidth+"px";l.style.transform=`translateX(${b.offsetLeft}px)`;
+  if(jump){void l.offsetWidth;l.style.transition=""}
+  else c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:calm?"auto":"smooth"});
+}
 function change(i,by){
   const d=all[i];cart[d.n]=(cart[d.n]||0)+by;if(cart[d.n]<1)delete cart[d.n];
   try{localStorage.setItem("cm-cart",JSON.stringify(cart))}catch(e){}
@@ -239,6 +266,27 @@ function change(i,by){
 const form={name:"",phone:"",type:"Delivery",addr:"",note:""};
 const lines=()=>all.filter(d=>cart[d.n]);
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let placing=false,order=null;
+// Trial only: nothing is sent to a server. Replace the body of sendOrder with the real request later;
+// the tick shows only when it succeeds, and the cart is kept when it fails.
+async function sendOrder(){await new Promise(r=>setTimeout(r,900));if(!navigator.onLine)throw new Error("offline")}
+async function place(){
+  if(placing||!count())return;placing=true;const b=$("place"),t=b.querySelector("span");
+  $("err").textContent="";b.disabled=$("payBack").disabled=true;b.classList.add("busy");t.textContent="Placing order";
+  try{await sendOrder();
+    b.classList.remove("busy");b.classList.add("ok");t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Order placed';
+    await new Promise(r=>setTimeout(r,650));placing=false;show("done");
+  }catch(e){placing=false;b.disabled=$("payBack").disabled=false;b.classList.remove("busy");t.textContent="Try again";$("err").textContent="You seem to be offline, so the order was not placed. Your cart is safe. Check your internet and try again."}
+}
+// press and hold for 1 second; a short tap or a key press asks for a normal confirmation instead
+function holdToCancel(){
+  const b=$("hold"),t=b.querySelector("span");let timer=0;
+  const stop=()=>{clearTimeout(timer);timer=0;b.classList.remove("on");t.textContent="Hold to cancel order"};
+  b.onpointerdown=e=>{if(e.button)return;stop();b.classList.add("on");t.textContent="Keep holding";timer=setTimeout(()=>{timer=0;show("cancelled")},1000)};
+  b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=()=>{stop();$("ask").hidden=false;$("ask").querySelector("button").focus()};
+  $("keep").onclick=()=>{$("ask").hidden=true;b.focus()};
+}
 function show(step){
   const v=$("view");
   if(step==="cart")v.innerHTML=`<h3 id="ct">Your cart</h3>${lines().map(d=>`<div class="row"><span>${d.n}<br><b>${rs(d.p*cart[d.n])}</b></span><span data-c="${all.indexOf(d)}">${ctl(d)}</span></div>`).join("")||"<p>Your cart is empty.</p>"}<div class="row"><b>Items total</b><b>${rs(total())}</b></div><div class="go">${count()?'<button type="button" class="btn" data-go="details">Continue</button>':""}<button type="button" class="plain" data-go="close">Add more dishes</button></div>`;
@@ -246,18 +294,22 @@ function show(step){
     for(const k in form){$(k).value=form[k];$(k).oninput=e=>{form[k]=e.target.value;$("addr").parentNode.hidden=form.type==="Pick up"}}
     $("addr").parentNode.hidden=form.type==="Pick up";
     $("f").onsubmit=e=>{e.preventDefault();const bad=!form.name.trim()?"Enter your name.":form.phone.replace(/\D/g,"").length<10?"Enter a 10 digit mobile number.":form.type==="Delivery"&&!form.addr.trim()?"Enter your delivery address.":"";if(bad)$("err").textContent=bad;else show("pay")}}
-  if(step==="pay")v.innerHTML=`<h3 id="ct">Payment</h3><div class="row"><b>Items total</b><b>${rs(total())}</b></div><p class="trial">This is a trial, so no money will be deducted. A payment gateway will be added later.</p><div class="go"><button type="button" class="btn" data-go="done">Place trial order</button><button type="button" class="plain" data-go="details">Back</button></div>`;
+  if(step==="pay")v.innerHTML=`<h3 id="ct">Payment</h3><div class="row"><b>Items total</b><b>${rs(total())}</b></div><p class="trial">This is a trial, so no money will be deducted. A payment gateway will be added later.</p><div class="go"><button type="button" class="btn" id="place"><i></i><span>Place trial order</span></button><button type="button" class="plain" id="payBack" data-go="details">Back</button></div><p id="err" role="alert"></p>`;
+  if(step==="pay")$("place").onclick=place;
   if(step==="done"){const id="CM-"+Date.now().toString().slice(-6),sum=total();
     const msg=[`TRIAL order ${id} from the website`,...lines().map(d=>`${cart[d.n]} x ${d.n}`),`Total ${rs(sum)}`,`${form.name}, ${form.phone}`,form.type==="Delivery"?`Deliver to: ${form.addr}`:"Pick up",form.note?`Note: ${form.note}`:""].filter(Boolean).join("\n");
-    v.innerHTML=`<h3 id="ct">Trial order placed</h3><p><b>Order ${id}</b> for ${esc(form.name)}, ${rs(sum)}. No money was deducted.</p><p class="trial">This trial order has not reached the kitchen. Send it on WhatsApp, or call +91 80923 37337 to order.</p><div class="go"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/918092337337?text=${encodeURIComponent(msg)}">Send on WhatsApp</a><button type="button" class="plain" data-go="close">Done</button></div>`;
+    v.innerHTML=`<h3 id="ct">Trial order placed</h3><p><b>Order ${id}</b> for ${esc(form.name)}, ${rs(sum)}. No money was deducted.</p><p class="trial">This trial order has not reached the kitchen. Send it on WhatsApp, or call +91 80923 37337 to order.</p><div class="go"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/918092337337?text=${encodeURIComponent(msg)}">Send on WhatsApp</a><button type="button" class="plain" data-go="close">Done</button></div><button type="button" id="hold"><i></i><span>Hold to cancel order</span></button><div id="ask" hidden><p style="margin-top:12px;font-weight:600">Cancel order ${id}?</p><div class="go" style="margin-top:8px"><button type="button" class="plain" data-go="cancelled">Yes, cancel</button><button type="button" class="plain" id="keep">Keep order</button></div></div>`;order=id;holdToCancel();
     cart={};try{localStorage.removeItem("cm-cart")}catch(e){}bar();draw()}
+  if(step==="cancelled")v.innerHTML=`<h3 id="ct" tabindex="-1">Order cancelled</h3><p><b>Order ${order}</b> is cancelled here. No money was deducted.</p><p class="trial">Already sent it on WhatsApp? Tell the restaurant too, because this page cannot do that for you.</p><div class="go"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/918092337337?text=${encodeURIComponent(`Please CANCEL my trial order ${order}`)}">Send cancellation</a><button type="button" class="plain" data-go="close">Done</button></div>`,$("ct").focus();
   if(!$("cart").open)$("cart").showModal();
 }
+$("cart").addEventListener("cancel",e=>{if(placing)e.preventDefault()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-d],[data-go],[data-cat]");if(!b)return;
   if(b.dataset.d){const inCart=$("cart").open&&b.closest("#view");change(+b.dataset.i,+b.dataset.d);if(inCart)show("cart")}
-  else if(b.dataset.cat){cat=b.dataset.cat;$("q").value="";$("cats").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()}
+  else if(b.dataset.cat){cat=b.dataset.cat;$("q").value="";$("cats").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));glide();draw()}
   else if(b.dataset.go==="close")$("cart").close();else show(b.dataset.go)});
-$("cats").innerHTML=menu.map(([c],i)=>`<button type="button" data-cat="${c}" aria-pressed="${!i}">${c}</button>`).join("");
+$("cats").innerHTML='<span id="pill" aria-hidden="true"></span>'+menu.map(([c],i)=>`<button type="button" data-cat="${c}" aria-pressed="${!i}">${c}</button>`).join("");
+glide(1);addEventListener("resize",()=>glide(1));if(document.fonts)document.fonts.ready.then(()=>glide(1));
 $("q").oninput=$("vegOnly").onchange=draw;$("bar").onclick=()=>show("cart");draw();bar();
 const stars=all.filter(d=>/Chicken/.test(d.n)).slice(0,14);
 $("tape").innerHTML=stars.concat(stars).map(d=>`<span>${d.n.replace(/ \(.*/,"")}</span><span>&#9733;</span>`).join("");
